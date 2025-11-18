@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(npm run dev:*)",
+      "Bash(node:*)",
+      "Bash(pkill:*)",
+      "Bash(npm run:*)",
+      "Bash(sudo tee:*)",
+      "Bash(sudo apt:*)",
+      "Bash(sudo apt install:*)",
+      "Bash(./ngrok.exe version)",
+      "Bash(./ngrok.exe http 3000)",
+      "Bash(./ngrok.exe http 3000 --log=stdout --log-level=info)",
+      "Bash(./ngrok.exe start --config ngrok.yml --all --log=stdout)",
+      "Bash(./ngrok.exe http 3000 --log=stdout)",
+      "Bash(./ngrok.exe:*)",
+      "Bash(./ngrok.exe http 3001 --log=stdout)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

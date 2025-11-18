@@ -1,0 +1,95 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  parentId    Int?
+  parent      Category? @relation("CategoryParent", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryParent")
+  color       String?   // Hex color code
+  icon        String?   // Icon identifier
+  assets      Asset[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Location {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  description String?
+  parentId    Int?
+  parent      Location?  @relation("LocationParent", fields: [parentId], references: [id])
+  children    Location[] @relation("LocationParent")
+  address     String?
+  coordinates String?    // GPS coordinates
+  qrCode      String?    // Location QR codes
+  assets      Asset[]
+  history     AssetHistory[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Asset {
+  id             Int      @id @default(autoincrement())
+  assetCode      String   @unique
+  name           String
+  description    String?
+  categoryId     Int?
+  category       Category? @relation(fields: [categoryId], references: [id])
+  locationId     Int?
+  location       Location? @relation(fields: [locationId], references: [id])
+  
+  // Financial Info
+  purchasePrice  Float?
+  currentValue   Float?
+  purchaseDate   DateTime?
+  
+  // Physical Info
+  serialNumber   String?
+  model          String?
+  manufacturer   String?
+  condition      String?  // 'New', 'Good', 'Fair', 'Poor'
+  
+  // Tracking Info
+  barcode        String?  @unique
+  qrCode         String?
+  rfidTag        String?
+  
+  // Metadata
+  notes          String?
+  tags           String?  // JSON array as string
+  photos         String?  // JSON array as string
+  
+  // Timestamps
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  lastScanned    DateTime?
+  
+  // Relations
+  history        AssetHistory[]
+}
+
+model AssetHistory {
+  id         Int      @id @default(autoincrement())
+  assetId    Int
+  asset      Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  action     String   // 'created', 'moved', 'updated', 'scanned'
+  oldValue   String?  // JSON of changed fields
+  newValue   String?  // JSON of new values
+  locationId Int?
+  location   Location? @relation(fields: [locationId], references: [id])
+  userId     Int?     // For future user system
+  notes      String?
+  timestamp  DateTime @default(now())
+}
